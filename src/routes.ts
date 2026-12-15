@@ -11,6 +11,8 @@ import {
 } from "./utils/http.js";
 
 import type { RoomController } from "./controllers/RoomController.js";
+import type { GuestController } from "./controllers/GuestController.js";
+import type { ReservationController } from "./controllers/ReservationController.js";
 
 const ALLOWED_METHODS: Record<string, string[]> = {
     "/": ["GET"],
@@ -48,6 +50,7 @@ async function sendStaticFile(
             response.writeHead(404, {
                 "Content-Type": "text/plain; charset=utf-8"
             });
+
             response.end("Not Found");
             return;
         }
@@ -62,11 +65,10 @@ async function handleKnownGetRoute(
     response: ServerResponse,
     url: URL,
     roomController: RoomController,
-    // guestController: GuestController,
-    // reservationController: ReservationController,
-    // logger: logger,
+    guestController: GuestController,
+    reservationController: ReservationController,
     publicDir: string
-) {
+): Promise<void> {
     const { pathname } = url;
 
     if (pathname === "/") {
@@ -120,9 +122,29 @@ async function handleKnownGetRoute(
         return;
     }
 
-    // GET /api/guests
-    // GET /api/reservations
-    // GET /api/logs
+    if (pathname === "/api/guests") {
+        const rawId = url.searchParams.get("guestId");
+
+        if (rawId === null) {
+            guestController.getAllGuests(response);
+        } else {
+            guestController.getById(response, rawId);
+        }
+
+        return;
+    }
+
+    if (pathname === "/api/reservations") {
+        const rawId = url.searchParams.get("reservationId");
+
+        if (rawId === null) {
+            reservationController.getAllReservations(response);
+        } else {
+            reservationController.getById(response, rawId);
+        }
+
+        return;
+    }
 
     sendJson(response, 404, {
         error: "Route not found"
@@ -131,15 +153,14 @@ async function handleKnownGetRoute(
 
 export function createRequestHandler(
     roomController: RoomController,
-    // guestController: GuestController,
-    // reservationController: ReservationController,
-    // logger: logger,
+    guestController: GuestController,
+    reservationController: ReservationController,
     publicDir: string
 ) {
     return async (
         req: IncomingMessage,
         res: ServerResponse
-    ) => {
+    ): Promise<void> => {
         const url = new URL(
             req.url ?? "/",
             "http://localhost"
@@ -168,6 +189,8 @@ export function createRequestHandler(
                     res,
                     url,
                     roomController,
+                    guestController,
+                    reservationController,
                     publicDir
                 );
                 return;
@@ -177,7 +200,7 @@ export function createRequestHandler(
                 pathname === "/api/rooms"
                     ? url.searchParams.get("roomId")
                     : pathname === "/api/guests"
-                        ? url.searchParams.get("guestID")
+                        ? url.searchParams.get("guestId")
                         : url.searchParams.get("reservationId");
 
             if (pathname === "/api/rooms") {
@@ -185,12 +208,55 @@ export function createRequestHandler(
                     await roomController.create(req, res);
                 } else if (method === "PUT") {
                     await roomController.update(req, res, rawId);
-                } else {
+                } else if (method === "DELETE") {
                     roomController.delete(res, rawId);
                 }
+
+                return;
             }
 
+            if (pathname === "/api/guests") {
+                if (method === "POST") {
+                    await guestController.create(req, res);
+                } else if (method === "PUT") {
+                    await guestController.update(req, res, rawId);
+                } else if (method === "DELETE") {
+                    guestController.delete(res, rawId);
+                }
+
+                return;
+            }
+
+            if (pathname === "/api/reservations") {
+                if (method === "POST") {
+                    await reservationController.create(req, res);
+                } else if (method === "PUT") {
+                    await reservationController.update(req, res, rawId);
+                } else if (method === "PATCH") {
+                    await reservationController.changeStatus(
+                        req,
+                        res,
+                        rawId
+                    );
+                } else if (method === "DELETE") {
+                    reservationController.delete(res, rawId);
+                }
+
+                return;
+            }
+
+            sendJson(res, 404, {
+                error: "Route not found"
+            });
+
         } catch (error) {
+            if (res.headersSent) {
+                if (!res.writableEnded) {
+                    res.end();
+                }
+                return;
+            }
+
             if (error instanceof PayloadTooLargeError) {
                 sendJson(res, 413, {
                     error: error.message
@@ -202,6 +268,7 @@ export function createRequestHandler(
                 sendJson(res, 400, {
                     error: error.message
                 });
+                return;
             }
 
             console.error("Unexpected request error", error);

@@ -1,13 +1,4 @@
 
-//isRecord
-//hasOnlyKeys
-//isRoomInput
-//isGuestInput
-//isReservationInput
-//isDateOnly
-//isReservationStatusBody
-//parseAvailabilityRange checkIn checkOut
-//parsePositiveId
 import {
     RESERVATION_STATUSES,
     ROOM_TYPES,
@@ -18,8 +9,9 @@ import {
 } from "../model/hotel.js";
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
-    return typeof value === "object" && value !==
-        null && !Array.isArray(value);
+    return typeof value === "object" &&
+        value !== null &&
+        !Array.isArray(value);
 }
 
 function hasOnlyKeys(
@@ -53,21 +45,21 @@ export function isRoomInput(value: unknown): value is RoomInput {
 
 export function isGuestInput(value: unknown): value is GuestInput {
     if (!isRecord(value) ||
-        !hasOnlyKeys(value, ["fullName", "email", "phone"])) {
+        !hasOnlyKeys(value, ["fullName", "email", "phoneNumber"])) {
         return false;
     }
 
     if (
         typeof value.fullName !== "string" ||
         typeof value.email !== "string" ||
-        typeof value.phone !== "string"
+        typeof value.phoneNumber !== "string"
     ) {
         return false;
     }
 
     const fullName = value.fullName.trim();
     const email = value.email.trim();
-    const phone = value.phone.trim();
+    const phone = value.phoneNumber.trim();
     const phoneDigits = phone.replace(/\D/g, "");
 
     return (
@@ -162,5 +154,6 @@ export function parsePositiveId(value: string | null): number | null {
     }
 
     const id = Number(value);
+
     return Number.isSafeInteger(id) ? id : null;
 }
