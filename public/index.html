@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hotel Group 35-65</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/client.js" defer></script>
+  </head>
+  <body>
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">HOTEL DESK</p>
+        <h1>Hotel Management</h1>
+        <p class="subtitle">Rooms, guests, and reservations in one place</p>
+      </div>
+      <button id="refresh-all" class="secondary">Refresh data</button>
+    </header>
+
+    <main>
+      <p id="global-message" class="message" role="status"></p>
+      <div class="columns">
+        <section class="panel">
+          <h2>Rooms</h2>
+          <form id="room-form" class="form-grid">
+            <label>Room number<input name="number" type="number" min="1" required /></label>
+            <label>Type
+              <select name="type" required>
+                <option value="single">Single</option>
+                <option value="double">Double</option>
+                <option value="suite">Suite</option>
+              </select>
+            </label>
+            <label>Capacity<input name="capacity" type="number" min="1" required /></label>
+            <label>Price per night<input name="pricePerNight" type="number" min="0.01" step="0.01" required /></label>
+            <div class="form-actions">
+              <button type="submit">Save room</button>
+              <button type="button" class="secondary cancel-edit" data-form="room-form">Clear</button>
+            </div>
+          </form>
+          <ul id="rooms-list" class="record-list"></ul>
+        </section>
+
+        <section class="panel">
+          <h2>Guests</h2>
+          <form id="guest-form" class="form-grid">
+            <label>Full name<input name="fullName" required /></label>
+            <label>Email<input name="email" type="email" required /></label>
+            <label>Phone<input name="phone" type="tel" required /></label>
+            <div class="form-actions">
+              <button type="submit">Save guest</button>
+              <button type="button" class="secondary cancel-edit" data-form="guest-form">Clear</button>
+            </div>
+          </form>
+          <ul id="guests-list" class="record-list"></ul>
+        </section>
+      </div>
+
+      <section class="panel">
+        <h2>Reservations</h2>
+        <form id="reservation-form" class="form-grid reservation-grid">
+          <label>Guest<select name="guestId" required></select></label>
+          <label>Room<select name="roomId" required></select></label>
+          <label>Number of guests<input name="guestCount" type="number" min="1" required /></label>
+          <label>Check-in<input name="checkIn" type="date" required /></label>
+          <label>Check-out<input name="checkOut" type="date" required /></label>
+          <div class="form-actions">
+            <button type="submit">Save reservation</button>
+            <button type="button" class="secondary cancel-edit" data-form="reservation-form">Clear</button>
+          </div>
+        </form>
+        <div class="availability-row">
+          <button id="check-availability" class="secondary" type="button">Check room availability</button>
+          <span id="availability-message" class="muted"></span>
+        </div>
+        <ul id="reservations-list" class="record-list"></ul>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading">
+          <div><h2>Event log</h2><p class="muted">Successful changes during the current server session</p></div>
+          <button id="refresh-logs" class="secondary" type="button">Refresh log</button>
+        </div>
+        <ul id="logs-list" class="record-list"></ul>
+      </section>
+    </main>
+  </body>
+</html>
